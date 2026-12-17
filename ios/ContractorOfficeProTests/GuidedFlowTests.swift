@@ -40,7 +40,7 @@ struct GuidedFlowTests {
     @Test func createsClientJobAndEstimateInOneStep() async throws {
         let estimate = try workspace.createQuickEstimate(trade: .electrical, client: nil, newClientName: "  Ana López ",
                                                          newClientPhone: "323-555-0142", notes: "Panel upgrade",
-                                                         language: .es, draft: try await draft())
+                                                         customerLanguage: .es, draft: try await draft())
         let client = try #require(try context.fetch(FetchDescriptor<Client>()).first)
         let job = try #require(try context.fetch(FetchDescriptor<Job>()).first)
         #expect(client.name == "Ana López" && client.phone == "323-555-0142" && client.preferredLanguage == .es)
@@ -51,7 +51,7 @@ struct GuidedFlowTests {
 
     @Test func skippingTheClientStillWorks() async throws {
         _ = try workspace.createQuickEstimate(trade: .plumbing, client: nil, newClientName: nil, newClientPhone: nil,
-                                              notes: "Water heater", language: .en, draft: try await draft())
+                                              notes: "Water heater", customerLanguage: .en, draft: try await draft())
         #expect(try context.fetch(FetchDescriptor<Client>()).isEmpty)
         #expect(try context.fetch(FetchDescriptor<Job>()).first?.title == String(localized: Trade.plumbing.title))
     }
@@ -64,7 +64,7 @@ struct GuidedFlowTests {
     @Test func sendIsBlockedUntilEveryLineHasAPriceAndQuantity() async throws {
         await backend.setBallparkAvailable(false)
         let estimate = try workspace.createQuickEstimate(trade: .electrical, client: nil, newClientName: nil, newClientPhone: nil,
-                                                         notes: "x", language: .en, draft: try await draft())
+                                                         notes: "x", customerLanguage: .en, draft: try await draft())
         let lines = workspace.lines(for: estimate)
         #expect(EstimateReadiness.check(lines) == .missing(prices: 2, quantities: 0))
         for line in lines where line.needsPrice {
@@ -77,7 +77,7 @@ struct GuidedFlowTests {
 
     @Test func aiBallparksAllowSendingWithAReminder() async throws {
         let estimate = try workspace.createQuickEstimate(trade: .electrical, client: nil, newClientName: nil, newClientPhone: nil,
-                                                         notes: "x", language: .en, draft: try await draft())
+                                                         notes: "x", customerLanguage: .en, draft: try await draft())
         let lines = workspace.lines(for: estimate)
         #expect(EstimateReadiness.check(lines) == .ready)
         #expect(EstimateReadiness.unconfirmedAIPrices(lines) == 2)
@@ -93,7 +93,7 @@ struct GuidedFlowTests {
                                                      images: [image, image], service: backend)
         #expect(await backend.lastInterpretImages == 2)
         let estimate = try workspace.createQuickEstimate(trade: .electrical, client: nil, newClientName: nil, newClientPhone: nil,
-                                                         notes: "x", language: .en, photos: [photo], draft: draft)
+                                                         notes: "x", customerLanguage: .en, photos: [photo], draft: draft)
         let job = try #require(try context.fetch(FetchDescriptor<Job>()).first { $0.id == estimate.jobId })
         let saved = workspace.photos(for: job)
         #expect(saved.count == 1 && saved[0].needsSync && saved[0].kind == .photo)
@@ -124,9 +124,30 @@ struct GuidedFlowTests {
         }
     }
 
-    @Test func markingSentRecordsLanguageAndTime() async throws {
+    @Test func estimatesGoOutInTheCustomersLanguageNotTheNotes() async throws {
+        let rosa = try workspace.save({ var d = ClientDraft(); d.name = "Rosa"; d.preferredLanguage = .es; return d }())
+        let estimate = try workspace.createQuickEstimate(trade: .electrical, client: rosa, newClientName: nil, newClientPhone: nil,
+                                                         notes: "Panel upgrade", customerLanguage: .en, draft: try await draft())
+        #expect(estimate.language == .es, "an existing client keeps their language even when notes are in English")
+        let job = try #require(try context.fetch(FetchDescriptor<Job>()).first { $0.id == estimate.jobId })
+        #expect(workspace.customerLanguage(for: job) == .es)
+
+        _ = try workspace.createQuickEstimate(trade: .electrical, client: nil, newClientName: "Joe", newClientPhone: nil,
+                                              notes: "Cambiar panel", customerLanguage: .en, draft: try await draft())
+        let joe = try #require(try context.fetch(FetchDescriptor<Client>()).first { $0.name == "Joe" })
+        #expect(joe.preferredLanguage == .en, "a new client is saved with the language the contractor picked for them")
+    }
+
+    @Test func customerMessageIsInTheirLanguage() {
+        let es = EstimatePDF.message(language: .es, business: "Flores Electric", clientName: "Rosa Martínez")
+        #expect(es.subject == "Presupuesto de Flores Electric" && es.body.hasPrefix("Hola Rosa,"))
+        let en = EstimatePDF.message(language: .en, business: "Flores Electric", clientName: nil)
+        #expect(en.body.hasPrefix("Hi, here is your estimate from Flores Electric"))
+    }
+
+        @Test func markingSentRecordsLanguageAndTime() async throws {
         let estimate = try workspace.createQuickEstimate(trade: .electrical, client: nil, newClientName: nil, newClientPhone: nil,
-                                                         notes: "x", language: .en, draft: try await draft())
+                                                         notes: "x", customerLanguage: .en, draft: try await draft())
         try workspace.markSent(estimate, language: .es)
         #expect(estimate.status == .sent && estimate.language == .es && estimate.sentAt != nil && estimate.needsSync)
     }
@@ -152,7 +173,7 @@ struct EstimatePDFTests {
         let draft = try await EstimateDrafting.draft(notes: "x", language: .es, trade: .electrical, service: backend)
         let estimate = try workspace.createQuickEstimate(trade: .electrical, client: nil, newClientName: "Ana López",
                                                          newClientPhone: nil, notes: "PRIVATE gate code 4321",
-                                                         language: .es, draft: draft)
+                                                         customerLanguage: .es, draft: draft)
         let job = try context.fetch(FetchDescriptor<Job>()).first
         let client = try context.fetch(FetchDescriptor<Client>()).first
         let input = EstimatePDF.input(estimate: estimate, lines: workspace.lines(for: estimate),

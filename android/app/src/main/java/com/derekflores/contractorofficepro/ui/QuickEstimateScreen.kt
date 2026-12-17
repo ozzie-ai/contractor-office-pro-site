@@ -127,8 +127,9 @@ fun QuickEstimateScreen(nav: NavController, jobId: String?) {
     var newName by remember { mutableStateOf("") }
     var newPhone by remember { mutableStateOf("") }
     var notes by remember { mutableStateOf("") }
-    val defaultLanguage = AppLanguage.of(existingJob?.clientId?.let { clients[it]?.preferredLanguage } ?: repo.organization?.defaultLanguage)
-    var language by remember { mutableStateOf(defaultLanguage) }
+    // Notes are in the contractor's language (the app's); documents go out in the customer's.
+    var language by remember { mutableStateOf(AppLanguageSetting.current()) }
+    var newClientLanguage by remember { mutableStateOf(AppLanguage.of(repo.organization?.defaultLanguage)) }
     var photos by remember { mutableStateOf(listOf<PendingPhoto>()) }
     var phase by remember { mutableStateOf<Drafting.Phase?>(null) }
     var failure by remember { mutableStateOf<Int?>(null) }
@@ -165,13 +166,20 @@ fun QuickEstimateScreen(nav: NavController, jobId: String?) {
                                 if (addingClient) {
                                     BigField(stringResource(R.string.client_field_name), newName, tag = "client-name") { newName = it }
                                     BigField(stringResource(R.string.client_field_phone), newPhone, KeyboardType.Phone) { newPhone = it }
+                                    Text(stringResource(R.string.client_speaks), fontWeight = FontWeight.SemiBold, fontSize = 17.sp)
+                                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                                        AppLanguage.entries.forEach { l ->
+                                            ChoicePill(AppLanguageSetting.nativeName(l), newClientLanguage == l, { newClientLanguage = l },
+                                                       modifier = Modifier.weight(1f), tag = "client-speaks-${l.code}")
+                                        }
+                                    }
                                     BigButton(stringResource(R.string.quick_continue), { clientId = null; step = 2 },
                                               enabled = newName.isNotBlank(), tag = "client-continue")
                                 } else {
                                     BigButton(stringResource(R.string.quick_new_client), { addingClient = true }, icon = Icons.Filled.PersonAdd,
                                               tag = "new-client")
                                     clients.values.filter { it.deletedAt == null }.sortedByDescending { it.updatedAt }.take(6).forEach { c ->
-                                        Card(onClick = { clientId = c.id; language = AppLanguage.of(c.preferredLanguage); step = 2 }) {
+                                        Card(onClick = { clientId = c.id; step = 2 }) {
                                             Row(verticalAlignment = Alignment.CenterVertically) {
                                                 Column(Modifier.weight(1f)) {
                                                     Text(c.name, fontSize = 19.sp, fontWeight = FontWeight.SemiBold)
@@ -222,12 +230,12 @@ fun QuickEstimateScreen(nav: NavController, jobId: String?) {
                                                 val draft = Drafting.draft(notes, language, trade, images, service) { phase = it }
                                                 val estimate = if (existingJob != null) {
                                                     photos.forEach { repo.addPhoto(it.bytes, existingJob.id) }
-                                                    repo.createEstimate(existingJob, notes, language, draft)
+                                                    repo.createEstimate(existingJob, notes, repo.customerLanguage(existingJob), draft)
                                                 } else {
                                                     val t = trade ?: Trade.HANDYMAN
                                                     repo.createQuickEstimate(t, context.getString(t.title), clientId?.let { clients[it] },
                                                         if (addingClient) newName else null, if (addingClient) newPhone else null,
-                                                        notes, language, photos.map { it.bytes }, draft)
+                                                        notes, newClientLanguage, photos.map { it.bytes }, draft)
                                                 }
                                                 nav.navigate(EstimateRoute(estimate.id)) {
                                                     popUpTo<QuickRoute> { inclusive = true }

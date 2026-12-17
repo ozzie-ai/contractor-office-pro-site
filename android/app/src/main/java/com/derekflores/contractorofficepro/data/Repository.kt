@@ -72,24 +72,30 @@ class Repository(
 
     // MARK: Estimates
 
+    /** `customerLanguage`: the language the customer gets documents in (a new client is saved with it). */
     fun createQuickEstimate(trade: Trade, tradeTitle: String, client: Client?, newClientName: String?, newClientPhone: String?,
-                            notes: String, language: AppLanguage, photos: List<ByteArray>, draft: EstimateDraft): Estimate {
+                            notes: String, customerLanguage: AppLanguage, photos: List<ByteArray>, draft: EstimateDraft): Estimate {
         var chosen = client
         if (chosen == null && newClientName.nilIfBlank() != null) {
             chosen = Client(orgId = orgId, name = newClientName!!.trim(), phone = newClientPhone.nilIfBlank(),
-                            preferredLanguage = language.code)
+                            preferredLanguage = customerLanguage.code)
             store.clients.put(chosen)
         }
         val job = Job(orgId = orgId, clientId = chosen?.id, title = chosen?.let { "$tradeTitle · ${it.name}" } ?: tradeTitle,
                       address = chosen?.address, status = "estimating", assignedTo = memberId)
         store.jobs.put(job)
         photos.forEach { addPhoto(it, job.id) }
-        return createEstimate(job, notes, language, draft)
+        return createEstimate(job, notes, AppLanguage.of(chosen?.preferredLanguage ?: customerLanguage.code), draft)
     }
 
-    fun createEstimate(job: Job, notes: String, language: AppLanguage, draft: EstimateDraft): Estimate {
+    /** The customer's language for a job: its client's preference, else the business default. */
+    fun customerLanguage(job: Job?): AppLanguage =
+        AppLanguage.of(job?.clientId?.let { store.clients[it]?.preferredLanguage } ?: organization?.defaultLanguage)
+
+    /** `customerLanguage`: the language the estimate is prepared and sent in (the customer's, not the notes'). */
+    fun createEstimate(job: Job, notes: String, customerLanguage: AppLanguage, draft: EstimateDraft): Estimate {
         val i = draft.interpretation
-        var estimate = Estimate(orgId = orgId, jobId = job.id, language = language.code, internalNotes = notes.nilIfBlank(),
+        var estimate = Estimate(orgId = orgId, jobId = job.id, language = customerLanguage.code, internalNotes = notes.nilIfBlank(),
                                 exclusions = (i.excludedWork + i.futureWork).joinToString("\n").nilIfBlank(),
                                 openQuestions = OpenQuestion.encode(i.openQuestions))
         val lines = draft.pricing.lines.mapIndexed { index, priced -> makeLine(priced, estimate.id, index) }
@@ -111,7 +117,7 @@ class Repository(
                         taskCode = priced.taskCode,
                         priceSource = priced.priceSource.takeIf { it in setOf("contractor", "reference", "ai_estimate", "manual") } ?: "none",
                         preliminary = priced.preliminary,
-                        priceNote = listOfNotNull(source, priced.appliesTo, priced.note).mapNotNull { it.nilIfBlank() }
+                        priceNote = listOfNotNull(priced.breakdown?.let(formatBreakdown), source, priced.appliesTo, priced.note).mapNotNull { it.nilIfBlank() }
                             .joinToString(" · ").nilIfBlank())
     }
 
@@ -133,6 +139,11 @@ class Repository(
         }
         store.lineItems.put(line)
         recalculate(estimateId)
+    }
+
+    /** Set by the UI: the localized "How the AI figured it" sentence for an AI ballpark line. */
+    var formatBreakdown: (com.derekflores.contractorofficepro.api.PriceBreakdown) -> String = { b ->
+        "Labor ${b.laborHours.stripTrailingZeros().toPlainString()} h x ${b.laborRate.stripTrailingZeros().toPlainString()}/h"
     }
 
     /** Set by the UI to the localized "From your price book" note. */

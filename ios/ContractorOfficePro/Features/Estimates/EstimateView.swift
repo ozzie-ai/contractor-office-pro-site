@@ -215,13 +215,17 @@ private struct TotalsView: View {
 }
 
 struct LineRow: View {
+    @Environment(\.locale) private var locale
     let line: LineItem
+
+    /// Lines read in the contractor's language (the customer's language is used on the PDF).
+    private var appLanguage: AppLanguage { locale.language.languageCode == .spanish ? .es : .en }
 
     var body: some View {
         VStack(alignment: .leading) {
-            Text(line.descriptionEn).font(.body)
+            Text(appLanguage == .es ? (line.descriptionEs.nilIfBlank ?? line.descriptionEn) : line.descriptionEn).font(.body)
             HStack(alignment: .firstTextBaseline) {
-                Text(verbatim: "\(line.qty.formatted()) \(line.unit) × \(line.unitPrice.formatted(.currency(code: "USD")))")
+                Text(verbatim: "\(line.qty.formatted()) \(EstimatePDF.unitLabel(line.unit, language: appLanguage)) × \(line.unitPrice.formatted(.currency(code: "USD")))")
                     .font(.caption).fontDesign(.monospaced).foregroundStyle(Theme.muted)
                 Spacer()
                 MoneyText(amount: line.lineTotal, font: .subheadline.weight(.semibold))

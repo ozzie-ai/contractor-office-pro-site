@@ -33,8 +33,21 @@ struct SendEstimateSheet: View {
                         .background(Theme.violet.opacity(0.1), in: .rect(cornerRadius: 12))
                         .accessibilityIdentifier("send-ai-warning")
                     }
-                    languageButton(.en, title: .sendEnglish)
-                    languageButton(.es, title: .sendSpanish)
+                    // Customer communications go out in the customer's language.
+                    let customer = workspace.customerLanguage(for: job)
+                    let other: AppLanguage = customer == .es ? .en : .es
+                    if let client {
+                        Text(.sendRecommended(name: client.name, language: String(localized: customer.title)))
+                            .font(.headline)
+                    }
+                    languageButton(customer, title: .sendInLanguage(language: String(localized: customer.title)))
+                    Button { share(in: other) } label: {
+                        Text(.sendOtherLanguage(language: String(localized: other.title)))
+                            .font(.body.weight(.medium)).frame(maxWidth: .infinity, minHeight: 44)
+                    }
+                    .buttonStyle(.plain)
+                    .foregroundStyle(Theme.accent)
+                    .accessibilityIdentifier("send-\(other.rawValue)")
                     Label { Text(.sendPrivacy).fixedSize(horizontal: false, vertical: true) } icon: { Image(systemName: "lock.fill") }
                         .font(.footnote).foregroundStyle(Theme.muted)
                 case .empty:
@@ -50,7 +63,7 @@ struct SendEstimateSheet: View {
                 ToolbarItem(placement: .cancellationAction) { Button { dismiss() } label: { Text(.commonCancel) } }
             }
             .sheet(item: $shareItem) { item in
-                ActivityView(items: [item.url]) { completed in
+                ActivityView(items: [CustomerMessage(subject: item.subject, body: item.body), item.url]) { completed in
                     shareItem = nil
                     guard completed else { return }
                     do {
@@ -92,7 +105,8 @@ struct SendEstimateSheet: View {
                                       client: client, job: job, language: language)
         do {
             let url = try EstimatePDF.write(EstimatePDF.render(input, language: language), language: language, number: input.number)
-            shareItem = ShareItem(url: url, language: language)
+            let (subject, body) = EstimatePDF.message(language: language, business: input.businessName, clientName: client?.name)
+            shareItem = ShareItem(url: url, language: language, subject: subject, body: body)
         } catch {
             saveFailed = true
         }
@@ -103,6 +117,18 @@ struct ShareItem: Identifiable {
     let id = UUID()
     let url: URL
     let language: AppLanguage
+    var subject = ""
+    var body = ""
+}
+
+/// The short note that goes with the PDF (in the customer's language); email apps also get it as the subject.
+final class CustomerMessage: NSObject, UIActivityItemSource {
+    let subject: String
+    let body: String
+    init(subject: String, body: String) { self.subject = subject; self.body = body }
+    func activityViewControllerPlaceholderItem(_ controller: UIActivityViewController) -> Any { body }
+    func activityViewController(_ controller: UIActivityViewController, itemForActivityType type: UIActivity.ActivityType?) -> Any? { body }
+    func activityViewController(_ controller: UIActivityViewController, subjectForActivityType type: UIActivity.ActivityType?) -> String { subject }
 }
 
 /// UIKit share sheet so we know whether the estimate was actually sent (completion handler).

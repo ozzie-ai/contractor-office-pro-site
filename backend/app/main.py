@@ -17,7 +17,8 @@ from .pricing import PricingRepository, SupabasePricingRepository, apply_ballpar
 from .errors import ApiError, install_error_handlers
 from .ratelimit import RateLimiter
 from .schemas import ErrorResponse as ErrorModel
-from .schemas import InterpretationResult, RefinementResult
+from .electrical import voltage_drop_warning
+from .schemas import FriendlyQuestion, InterpretationResult, RefinementResult
 from .schemas import (InterpretRequest, InterpretResponse, Member, PriceBookEntry, PriceBookResponse, PriceRequest,
                       PriceResponse, PriceTaskInput, RefineRequest, RefineResponse, TranscribeResponse,
                       MaterialsRequest, MaterialsResponse, ToolsRequest, ToolsResponse)
@@ -83,7 +84,15 @@ def create_app(services: Services | None = None) -> FastAPI:
     async def interpret(request: InterpretRequest, member: Annotated[Member, Depends(current_member)]) -> InterpretResponse:
         validate_images(request)
         svc.limiter.check(member.user_id)
-        return InterpretResponse(interpretation=InterpretationResult.of(await svc.interpreter.interpret(request)))
+        interpretation = await svc.interpreter.interpret(request)
+        # Code-side trade check: a long run with a too-small wire gets a plain question first.
+        run = next((t.quantity for t in interpretation.tasks if t.task_code == "ELEC.WIRE.RUN" and t.quantity), None)
+        text = " ".join([request.description] + [" ".join(t.specifications) for t in interpretation.tasks])
+        warning = voltage_drop_warning(text, run, request.language)
+        if warning:
+            interpretation.questions = [FriendlyQuestion(question=warning[0], choices=warning[1])] + interpretation.questions[:3]
+            interpretation.confidence_notes.append("Voltage drop computed by code, not the AI.")
+        return InterpretResponse(interpretation=InterpretationResult.of(interpretation))
 
     @app.post("/v1/refine", response_model=RefineResponse, responses=ERRORS, tags=["ai"],
               summary="Turn the contractor's answers to the AI's questions into proposed estimate changes")

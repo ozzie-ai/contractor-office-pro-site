@@ -19,7 +19,7 @@ struct EstimateDraftSheet: View {
         self.job = job
         self.defaultLanguage = defaultLanguage
         self.onCreated = onCreated
-        _language = State(initialValue: defaultLanguage)
+        _language = State(initialValue: AppLanguageSetting.current)  // the notes' language (the contractor's)
         let jobID = job.id, photo = Media.Kind.photo.rawValue
         _photos = Query(filter: #Predicate<Media> { $0.jobId == jobID && $0.kindRaw == photo && $0.deletedAt == nil },
                         sort: \Media.capturedAt)
@@ -112,7 +112,7 @@ struct EstimateDraftSheet: View {
                 let images = photos.suffix(6).compactMap { $0.localFileName.flatMap(PhotoStore.shared.aiImage(named:)) }
                 let result = try await EstimateDrafting.draft(notes: notes, language: language, images: images,
                                                               service: service) { phase = $0 }
-                let estimate = try workspace.createEstimate(for: job, notes: notes, language: language, draft: result)
+                let estimate = try workspace.createEstimate(for: job, notes: notes, language: workspace.customerLanguage(for: job), draft: result)
                 dismiss()
                 onCreated(estimate.id)
             } catch {

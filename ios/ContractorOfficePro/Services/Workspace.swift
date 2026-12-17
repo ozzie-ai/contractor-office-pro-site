@@ -118,7 +118,12 @@ final class Workspace {
         line.preliminary = priced.preliminary
         // The AI ballpark note already starts with its source name; don't repeat it.
         let source = priced.note.map { note in priced.sourceName.map { note.hasPrefix($0) } ?? false } == true ? nil : priced.sourceName
-        line.priceNote = [source, priced.appliesTo, priced.note].compactMap { $0?.nilIfBlank }
+        let breakdown = priced.breakdown.map { b in
+            String(localized: .estimateBreakdown(hours: b.laborHours.value.formatted(), rate: b.laborRate.value.formatted(.currency(code: "USD")),
+                                                 materials: (b.materialCost.value + b.equipmentCost.value).formatted(.currency(code: "USD")),
+                                                 markup: b.markupFactor.value.formatted(.number.precision(.fractionLength(2)))))
+        }
+        line.priceNote = [breakdown, source, priced.appliesTo, priced.note].compactMap { $0?.nilIfBlank }
             .joined(separator: " · ").nilIfBlank
         return line
     }
@@ -175,8 +180,10 @@ final class Workspace {
 
     /// One-step job creation for the guided flow: optional new client, a job named after the trade, then the AI draft.
     @discardableResult
+    /// `customerLanguage`: the language a new client is saved with (existing clients keep theirs).
+    /// The estimate goes out in the client's language; `notes` may be in another (the contractor's).
     func createQuickEstimate(trade: Trade, client existing: Client?, newClientName: String?, newClientPhone: String?,
-                             notes: String, language: AppLanguage, photos: [Data] = [],
+                             notes: String, customerLanguage language: AppLanguage, photos: [Data] = [],
                              draft: EstimateDraft) throws -> Estimate {
         var client = existing
         if client == nil, let name = newClientName?.nilIfBlank {
@@ -192,7 +199,16 @@ final class Workspace {
         jobDraft.status = .estimating
         let job = try save(jobDraft)
         for photo in photos { try addPhoto(photo, to: job) }
-        return try createEstimate(for: job, notes: notes, language: language, draft: draft)
+        return try createEstimate(for: job, notes: notes, language: client?.preferredLanguage ?? language, draft: draft)
+    }
+
+    /// A job's customer language: its client's preference, else the business default.
+    func customerLanguage(for job: Job?) -> AppLanguage {
+        let clientID = job?.clientId
+        if let clientID, let client = try? context.fetch(FetchDescriptor<Client>(predicate: #Predicate { $0.id == clientID })).first {
+            return client.preferredLanguage
+        }
+        return organization?.defaultLanguage ?? .en
     }
 
     func markSent(_ estimate: Estimate, language: AppLanguage, now: Date = .now) throws {

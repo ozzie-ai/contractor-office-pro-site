@@ -98,9 +98,9 @@ fun AppRoot(session: Session) {
     var biggerText by remember { mutableStateOf(prefs.biggerText) }
     val state by session.state.collectAsState()
     val scope = rememberCoroutineScope()
-    var splashDone by remember { mutableStateOf(false) }
+    var splashDone by remember { mutableStateOf(SplashOnce.shown) }
     LaunchedEffect(Unit) { session.start() }
-    LaunchedEffect(Unit) { delay(1400); splashDone = true }
+    LaunchedEffect(Unit) { if (!splashDone) { delay(1400); SplashOnce.shown = true; splashDone = true } }
 
     AppTheme(biggerText = biggerText) {
         // testTagsAsResourceId: lets UI automation find elements by their test tags.
@@ -114,8 +114,14 @@ fun AppRoot(session: Session) {
                 is Session.State.NeedsBusiness -> OnboardingScreen(session)
                 is Session.State.Ready -> CompositionLocalProvider(LocalWorkspace provides s.workspace) {
                     val fromBook = stringResource(R.string.estimate_price_from_book)
+                    val context = LocalContext.current
                     LaunchedEffect(s.workspace) {
                         s.workspace.repo.priceFromBookNote = fromBook
+                        s.workspace.repo.formatBreakdown = { b ->
+                            context.getString(R.string.estimate_breakdown, b.laborHours.stripTrailingZeros().toPlainString(), money(b.laborRate),
+                                              money(b.materialCost + b.equipmentCost),
+                                              b.markupFactor.setScale(2, java.math.RoundingMode.HALF_UP).toPlainString())
+                        }
                         s.workspace.sync.syncNow()
                     }
                     MainNav(biggerText = biggerText, onBiggerText = { biggerText = it; prefs.biggerText = it })
@@ -124,6 +130,9 @@ fun AppRoot(session: Session) {
         }
     }
 }
+
+/** The splash plays once per app launch, not again when switching language recreates the screen. */
+object SplashOnce { var shown = false }
 
 /** Bottom padding so content scrolls clear of the floating tab bar. */
 val TabBarClearance = 104.dp

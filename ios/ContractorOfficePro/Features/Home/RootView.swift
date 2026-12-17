@@ -7,6 +7,8 @@ struct RootView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var splashFinished = ProcessInfo.processInfo.arguments.contains("-noSplash")
     @AppStorage("biggerText") private var biggerText = false
+    /// The contractor's chosen app language ("" = follow the phone). Changing it re-renders every screen.
+    @AppStorage(AppLanguageSetting.key) private var appLanguage = ""
 
     private var showSplash: Bool { !splashFinished || session.state == .loading }
 
@@ -23,6 +25,9 @@ struct RootView: View {
         }
         .animation(.smooth(duration: 0.5), value: showSplash)
         .dynamicTypeSize(biggerText ? .xLarge ... .accessibility3 : .xSmall ... .accessibility5)
+        .environment(\.locale, appLanguage.isEmpty ? .current : Locale(identifier: appLanguage == "es" ? "es_US" : "en_US"))
+        // Rebuild so navigation titles (UIKit) switch too; the selected tab is kept in SceneStorage.
+        .id(appLanguage)
         .task { await session.start() }
         .task {
             guard !splashFinished else { return }

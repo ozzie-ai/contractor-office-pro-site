@@ -22,8 +22,8 @@ android {
         applicationId = "com.derekflores.contractorofficepro"
         minSdk = 26
         targetSdk = 36
-        versionCode = 2
-        versionName = "0.2.0"
+        versionCode = 4
+        versionName = "0.4.0"
         buildConfigField("String", "SUPABASE_URL", config("SUPABASE_URL"))
         buildConfigField("String", "SUPABASE_ANON_KEY", config("SUPABASE_ANON_KEY"))
         buildConfigField("String", "BACKEND_URL", config("BACKEND_URL"))
@@ -65,6 +65,7 @@ android {
 
 dependencies {
     implementation(libs.androidx.core.ktx)
+    implementation(libs.androidx.appcompat)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.lifecycle.viewmodel.compose)

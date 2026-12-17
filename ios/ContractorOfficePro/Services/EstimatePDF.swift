@@ -160,6 +160,14 @@ enum EstimatePDF {
         return map[unit.lowercased()] ?? unit
     }
 
+    /// Subject + short message in the customer's language (not the app's).
+    static func message(language: AppLanguage, business: String, clientName: String?) -> (subject: String, body: String) {
+        let t = Strings(language)
+        let first = clientName?.split(separator: " ").first.map(String.init)
+        let body = first.map { String(format: t["send.message_body"], $0, business) } ?? String(format: t["send.message_body_no_name"], business)
+        return (String(format: t["send.message_subject"], business), body)
+    }
+
     static func write(_ data: Data, language: AppLanguage, number: String) throws -> URL {
         let name = (language == .es ? "Presupuesto" : "Estimate") + "-\(number).pdf"
         let url = FileManager.default.temporaryDirectory.appendingPathComponent(name)

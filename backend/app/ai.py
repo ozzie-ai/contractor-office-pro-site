@@ -251,6 +251,13 @@ For each line (by ref), estimate for ONE unit of the line's unit ("job" = the wh
 - basis_en: a very short assumption (max ~12 words).
 Do NOT include overhead, profit or tax: code adds the contractor's own markup. Do not output a total or a price.
 Be typical and middle-of-the-road, not high or low. Return one item per ref.
+
+Residential new work / retrofit sense checks:
+- Use real production rates for one skilled installer with a helper where usual. Example: exposed 3/4" EMT with
+  conductors pulled ≈ 0.05–0.08 crew h per ft; Romex in open framing ≈ 0.02–0.04 h per ft; fishing walls is slower.
+- Count every conductor: a 240 V circuit is 2 hots + ground (+ neutral if needed); price each one per ft of run.
+- Include fittings, straps, boxes and connectors in material cost (≈ 10–15 % on top of pipe and wire).
+- Small per-unit numbers multiply by large quantities: sanity-check hours × quantity for long runs.
 """
 
 

@@ -17,6 +17,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -33,9 +34,10 @@ import kotlinx.coroutines.launch
 /** First run: business name + your name, then straight into the app. */
 @Composable
 fun OnboardingScreen(session: Session) {
-    var business by remember { mutableStateOf("") }
-    var owner by remember { mutableStateOf("") }
-    var language by remember { mutableStateOf(AppLanguage.EN) }
+    // rememberSaveable: choosing a language recreates the screen; typed text must survive it.
+    var business by rememberSaveable { mutableStateOf("") }
+    var owner by rememberSaveable { mutableStateOf("") }
+    val language = AppLanguageSetting.current()
     var working by remember { mutableStateOf(false) }
     var failed by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
@@ -44,14 +46,14 @@ fun OnboardingScreen(session: Session) {
         Modifier.fillMaxSize().statusBarsPadding().verticalScroll(rememberScrollState()).padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Text(stringResource(R.string.org_setup_title), fontSize = 32.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 32.dp))
+        Text(stringResource(R.string.org_setup_your_language), fontSize = 17.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 24.dp))
+        AppLanguageButtons()
+        Text(stringResource(R.string.org_setup_title), fontSize = 32.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 16.dp))
         Text(stringResource(R.string.org_setup_subtitle), fontSize = 18.sp, color = Theme.colors.muted)
         OutlinedTextField(business, { business = it }, label = { Text(stringResource(R.string.org_setup_business_name)) },
                           singleLine = true, modifier = Modifier.fillMaxWidth().testTag("business-name"))
         OutlinedTextField(owner, { owner = it }, label = { Text(stringResource(R.string.org_setup_your_name)) },
                           singleLine = true, modifier = Modifier.fillMaxWidth().testTag("owner-name"))
-        Text(stringResource(R.string.org_setup_language), fontWeight = FontWeight.SemiBold)
-        LanguagePicker(language) { language = it }
         if (failed) Text(stringResource(R.string.auth_error_org_setup), color = Theme.colors.danger)
         BigButton(stringResource(R.string.org_setup_continue), enabled = !working && business.isNotBlank() && owner.isNotBlank(),
                   tag = "org-continue", onClick = {
@@ -73,6 +75,19 @@ fun LanguagePicker(selected: AppLanguage, onSelect: (AppLanguage) -> Unit) {
                 shape = SegmentedButtonDefaults.itemShape(index, AppLanguage.entries.size),
                 colors = SegmentedButtonDefaults.colors(activeContainerColor = Theme.colors.accentSoft),
             ) { Text(stringResource(if (language == AppLanguage.EN) R.string.language_en else R.string.language_es)) }
+        }
+    }
+}
+
+
+/** Two big buttons, each in its own language. Tapping one switches every screen right away. */
+@Composable
+fun AppLanguageButtons() {
+    val current = AppLanguageSetting.current()
+    androidx.compose.foundation.layout.Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        AppLanguage.entries.forEach { language ->
+            ChoicePill(AppLanguageSetting.nativeName(language), current == language, { AppLanguageSetting.set(language) },
+                       modifier = Modifier.weight(1f), tag = "app-language-${language.code}")
         }
     }
 }

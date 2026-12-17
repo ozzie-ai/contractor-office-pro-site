@@ -220,6 +220,15 @@ class Ballpark(BaseModel):
     items: list[BallparkItem]
 
 
+class PriceBreakdown(BaseModel):
+    """How an AI ballpark unit price was built (per unit, before markup), so the contractor can see and fix it."""
+    labor_hours: Decimal
+    labor_rate: Decimal
+    material_cost: Decimal
+    equipment_cost: Decimal
+    markup_factor: Decimal = Field(description="(1 + overhead) × (1 + profit) applied by code.")
+
+
 class PricedLine(BaseModel):
     task_code: str | None
     description_en: str
@@ -236,6 +245,7 @@ class PricedLine(BaseModel):
     applies_to: str | None = Field(description="What the reference price covers, e.g. '100A two-pole breaker'.")
     note: str | None
     needs: list[Literal["price", "quantity"]] = Field(description="What the contractor must fill in.")
+    breakdown: PriceBreakdown | None = Field(default=None, description="Only for AI ballpark lines.")
 
 
 class PriceResponse(BaseModel):
