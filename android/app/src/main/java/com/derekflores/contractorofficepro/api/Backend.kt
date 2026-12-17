@@ -75,7 +75,13 @@ data class PricedLine(
     val appliesTo: String? = null,
     val note: String? = null,
     val needs: List<String> = emptyList(),
+    /** AI ballpark lines only: how the unit price was built (per unit, before markup). */
+    val breakdown: PriceBreakdown? = null,
 )
+
+@Serializable
+data class PriceBreakdown(val laborHours: BigDecimal, val laborRate: BigDecimal, val materialCost: BigDecimal,
+                          val equipmentCost: BigDecimal, val markupFactor: BigDecimal)
 
 @Serializable
 data class PriceResponse(val lines: List<PricedLine>, val subtotal: BigDecimal = BigDecimal.ZERO)

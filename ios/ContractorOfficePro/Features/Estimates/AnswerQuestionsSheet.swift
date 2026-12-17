@@ -276,7 +276,7 @@ struct AnswerQuestionsSheet: View {
             defer { thinking = false }
             do {
                 let result = try await EstimateRefining.propose(
-                    notes: estimate.internalNotes ?? "", language: estimate.language, lines: lines,
+                    notes: estimate.internalNotes ?? "", language: AppLanguageSetting.current, lines: lines,
                     answers: answered, service: service)
                 selectedAdds = Set(result.adds.indices)
                 selectedUpdates = Set(result.updates.indices)

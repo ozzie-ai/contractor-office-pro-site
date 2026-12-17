@@ -416,6 +416,57 @@
         }
       }
     },
+    "app.language": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App language"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Idioma de la app"
+          }
+        }
+      }
+    },
+    "app.language_hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Changes every screen in the app. Your customers still get their own language."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cambia todas las pantallas de la app. Tus clientes siguen recibiendo su propio idioma."
+          }
+        }
+      }
+    },
+    "app.language_restart_hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A few labels finish switching the next time you open the app."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Algunas etiquetas terminan de cambiar la próxima vez que abras la app."
+          }
+        }
+      }
+    },
     "app.name": {
       "extractionState": "manual",
       "localizations": {
@@ -654,6 +705,23 @@
         }
       }
     },
+    "business.customer_language_hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Used for new clients. Each client can have their own."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se usa para clientes nuevos. Cada cliente puede tener el suyo."
+          }
+        }
+      }
+    },
     "business.edit": {
       "extractionState": "manual",
       "localizations": {
@@ -803,6 +871,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Impuesto sobre ventas (%)"
+          }
+        }
+      }
+    },
+    "business.field_customer_language": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Default customer language"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Idioma predeterminado del cliente"
           }
         }
       }
@@ -1232,6 +1317,23 @@
         }
       }
     },
+    "client.speaks": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Customer speaks"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El cliente habla"
+          }
+        }
+      }
+    },
     "clients.edit": {
       "extractionState": "manual",
       "localizations": {
@@ -1619,6 +1721,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tu precio"
+          }
+        }
+      }
+    },
+    "estimate.breakdown": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "How the AI figured it (per unit): labor %1$(hours)@ h × %2$(rate)@/h + materials %3$(materials)@, then your markup ×%4$(markup)@."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cómo lo calculó la IA (por unidad): mano de obra %1$(hours)@ h × %2$(rate)@/h + materiales %3$(materials)@, y luego tu margen ×%4$(markup)@."
           }
         }
       }
@@ -3915,6 +4034,23 @@
         }
       }
     },
+    "org.setup.your_language": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your language"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu idioma"
+          }
+        }
+      }
+    },
     "org.setup.your_name": {
       "extractionState": "manual",
       "localizations": {
@@ -5439,6 +5575,23 @@
         }
       }
     },
+    "send.in_language": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Send in %1$(language)@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enviar en %1$(language)@"
+          }
+        }
+      }
+    },
     "send.mark_sent": {
       "extractionState": "manual",
       "localizations": {
@@ -5452,6 +5605,57 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sí, marcar como enviado"
+          }
+        }
+      }
+    },
+    "send.message_body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hi %1$(name)@, here is your estimate from %2$(business)@. If you have any questions, just reply to this message."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hola %1$(name)@, aquí está su presupuesto de %2$(business)@. Si tiene alguna pregunta, responda a este mensaje."
+          }
+        }
+      }
+    },
+    "send.message_body_no_name": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hi, here is your estimate from %1$(business)@. If you have any questions, just reply to this message."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hola, aquí está su presupuesto de %1$(business)@. Si tiene alguna pregunta, responda a este mensaje."
+          }
+        }
+      }
+    },
+    "send.message_subject": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estimate from %1$(business)@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Presupuesto de %1$(business)@"
           }
         }
       }
@@ -5473,6 +5677,23 @@
         }
       }
     },
+    "send.other_language": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Send in %1$(language)@ instead"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mejor enviar en %1$(language)@"
+          }
+        }
+      }
+    },
     "send.privacy": {
       "extractionState": "manual",
       "localizations": {
@@ -5486,6 +5707,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tus notas privadas, las fotos del trabajo y las preguntas de la IA nunca se incluyen."
+          }
+        }
+      }
+    },
+    "send.recommended": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$(name)@ prefers %2$(language)@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$(name)@ prefiere %2$(language)@"
           }
         }
       }
@@ -5530,13 +5768,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pick the language for the PDF. Then choose text, email or another app."
+            "value": "The PDF and a short message go out in your customer's language. Then choose text, email or another app."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Elige el idioma del PDF. Luego elige mensaje, correo u otra app."
+            "value": "El PDF y un mensaje corto van en el idioma de tu cliente. Luego elige mensaje, correo u otra app."
           }
         }
       }

@@ -27,6 +27,9 @@
     <string name="answers_thinking" formatted="false">Leyendo tus respuestas…</string>
     <string name="answers_title" formatted="false">Preguntas rápidas</string>
     <string name="answers_update" formatted="false">Actualizar presupuesto</string>
+    <string name="app_language" formatted="false">Idioma de la app</string>
+    <string name="app_language_hint" formatted="false">Cambia todas las pantallas de la app. Tus clientes siguen recibiendo su propio idioma.</string>
+    <string name="app_language_restart_hint" formatted="false">Algunas etiquetas terminan de cambiar la próxima vez que abras la app.</string>
     <string name="app_name" formatted="false">ContractorOfficePro</string>
     <string name="auth_code_placeholder" formatted="false">Código de 6 dígitos</string>
     <string name="auth_code_sent_hint" formatted="false">Revisa tu correo para ver el código. Puede tardar un minuto.</string>
@@ -41,6 +44,7 @@
     <string name="auth_subtitle" formatted="false">Te enviaremos un código de 6 dígitos por correo. No necesitas contraseña.</string>
     <string name="auth_title" formatted="false">Iniciar sesión</string>
     <string name="business_cslb_hint" formatted="false">Obligatorio en contratos de mejoras del hogar en California.</string>
+    <string name="business_customer_language_hint" formatted="false">Se usa para clientes nuevos. Cada cliente puede tener el suyo.</string>
     <string name="business_edit" formatted="false">Datos del negocio</string>
     <string name="business_error_tax" formatted="false">Escribe un impuesto entre 0 y 25.</string>
     <string name="business_field_address" formatted="false">Dirección del negocio</string>
@@ -50,6 +54,7 @@
     <string name="business_field_name" formatted="false">Nombre del negocio</string>
     <string name="business_field_phone" formatted="false">Teléfono</string>
     <string name="business_field_tax" formatted="false">Impuesto sobre ventas (%)</string>
+    <string name="business_field_customer_language" formatted="false">Idioma predeterminado del cliente</string>
     <string name="business_not_set" formatted="false">Sin definir</string>
     <string name="client_action_call" formatted="false">Llamar</string>
     <string name="client_action_email" formatted="false">Correo</string>
@@ -75,6 +80,7 @@
     <string name="client_sms_granted" formatted="false">Acepta mensajes</string>
     <string name="client_sms_revoked" formatted="false">No acepta mensajes</string>
     <string name="client_sms_unknown" formatted="false">No se ha preguntado</string>
+    <string name="client_speaks" formatted="false">El cliente habla</string>
     <string name="clients_edit" formatted="false">Editar cliente</string>
     <string name="clients_empty_message" formatted="false">Agrega a las personas para quienes trabajas.</string>
     <string name="clients_empty_title" formatted="false">Aún no hay clientes</string>
@@ -98,6 +104,7 @@
     <string name="estimate_badge_reference" formatted="false">Precio de referencia</string>
     <string name="estimate_badge_reference_preliminary" formatted="false">Referencia · preliminar</string>
     <string name="estimate_badge_your_price" formatted="false">Tu precio</string>
+    <string name="estimate_breakdown">Cómo lo calculó la IA (por unidad): mano de obra %1$s h × %2$s/h + materiales %3$s, y luego tu margen ×%4$s.</string>
     <string name="estimate_delete" formatted="false">Eliminar presupuesto</string>
     <string name="estimate_delete_confirm" formatted="false">¿Eliminar este presupuesto?</string>
     <string name="estimate_draft_action" formatted="false">Crear borrador</string>
@@ -236,6 +243,7 @@
     <string name="org_setup_language" formatted="false">Idioma predeterminado</string>
     <string name="org_setup_subtitle" formatted="false">Esto aparece en tus presupuestos. Puedes cambiarlo después.</string>
     <string name="org_setup_title" formatted="false">Configura tu negocio</string>
+    <string name="org_setup_your_language" formatted="false">Tu idioma</string>
     <string name="org_setup_your_name" formatted="false">Tu nombre</string>
     <string name="pdf_amount" formatted="false">IMPORTE</string>
     <string name="pdf_cslb" formatted="false">Lic. CSLB</string>
@@ -332,12 +340,18 @@
     <string name="send_did_you_send" formatted="false">¿Lo enviaste?</string>
     <string name="send_english" formatted="false">PDF en inglés</string>
     <string name="send_fix_now" formatted="false">Arreglar ahora</string>
+    <string name="send_in_language">Enviar en %1$s</string>
     <string name="send_mark_sent" formatted="false">Sí, marcar como enviado</string>
+    <string name="send_message_body">Hola %1$s, aquí está su presupuesto de %2$s. Si tiene alguna pregunta, responda a este mensaje.</string>
+    <string name="send_message_body_no_name">Hola, aquí está su presupuesto de %1$s. Si tiene alguna pregunta, responda a este mensaje.</string>
+    <string name="send_message_subject">Presupuesto de %1$s</string>
     <string name="send_not_yet" formatted="false">Todavía no</string>
+    <string name="send_other_language">Mejor enviar en %1$s</string>
     <string name="send_privacy" formatted="false">Tus notas privadas, las fotos del trabajo y las preguntas de la IA nunca se incluyen.</string>
+    <string name="send_recommended">%1$s prefiere %2$s</string>
     <string name="send_sent_on">Enviado %1$s</string>
     <string name="send_spanish" formatted="false">PDF en español</string>
-    <string name="send_subtitle" formatted="false">Elige el idioma del PDF. Luego elige mensaje, correo u otra app.</string>
+    <string name="send_subtitle" formatted="false">El PDF y un mensaje corto van en el idioma de tu cliente. Luego elige mensaje, correo u otra app.</string>
     <string name="send_title" formatted="false">Enviar a tu cliente</string>
     <string name="send_to_customer" formatted="false">Enviar al cliente</string>
     <string name="session_offline_message" formatted="false">La primera vez necesitas internet para configurar tu cuenta. Después, la app funciona sin conexión.</string>

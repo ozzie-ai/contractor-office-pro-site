@@ -239,7 +239,7 @@ fun LineRow(line: LineItem, onClick: () -> Unit) {
            verticalArrangement = Arrangement.spacedBy(5.dp)) {
         Text(line.description(phoneLanguage), fontSize = 17.sp)
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("${line.qty.stripTrailingZeros().toPlainString()} ${line.unit} × ${money(line.unitPrice)}",
+            Text("${line.qty.stripTrailingZeros().toPlainString()} ${com.derekflores.contractorofficepro.domain.unitLabel(line.unit, phoneLanguage)} × ${money(line.unitPrice)}",
                  fontFamily = FontFamily.Monospace, fontSize = 13.sp, color = Theme.colors.muted, modifier = Modifier.weight(1f))
             MoneyText(line.lineTotal, size = 16, weight = FontWeight.SemiBold)
         }
@@ -324,15 +324,23 @@ private fun SendSheet(estimateId: String, lines: List<LineItem>, onDismiss: () -
     var askSent by remember { mutableStateOf(false) }
     val share = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { askSent = true }
 
+    val store = ws.repo.store
+    val job = store.estimates[estimateId]?.let { store.jobs[it.jobId] }
+    val client = store.clients[job?.clientId]
+    // Customer communications go out in the customer's language (their preference, else the business default).
+    val customerLanguage = ws.repo.customerLanguage(job)
+    val otherLanguage = if (customerLanguage == AppLanguage.ES) AppLanguage.EN else AppLanguage.ES
+
     fun send(language: AppLanguage) {
-        val store = ws.repo.store
         val estimate = store.estimates[estimateId] ?: return
-        val job = store.jobs[estimate.jobId]
-        val client = store.clients[job?.clientId]
         val input = EstimatePdf.input(estimate, lines, ws.repo.organization, client, job, language)
+        val (subject, body) = EstimatePdf.message(context, language, input.businessName, client?.name)
         sharedLanguage = language
-        share.launch(EstimatePdf.shareIntent(context, EstimatePdf.render(context, input, language), language, input.number))
+        share.launch(EstimatePdf.shareIntent(context, EstimatePdf.render(context, input, language), language, input.number, subject, body))
     }
+
+    @Composable
+    fun languageName(l: AppLanguage) = stringResource(if (l == AppLanguage.ES) R.string.language_es else R.string.language_en)
 
     ModalBottomSheet(onDismissRequest = onDismiss, containerColor = Theme.colors.canvas) {
         Column(Modifier.padding(horizontal = 20.dp).padding(bottom = 32.dp).automationTags(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -347,8 +355,13 @@ private fun SendSheet(estimateId: String, lines: List<LineItem>, onDismiss: () -
                         Spacer(Modifier.width(8.dp))
                         Text(pluralStringResource(R.plurals.send_ai_prices, guesses, guesses), color = Theme.colors.violet, fontWeight = FontWeight.Medium)
                     }
-                    BigButton(stringResource(R.string.send_english), { send(AppLanguage.EN) }, icon = Icons.Filled.Description, tag = "send-en")
-                    BigButton(stringResource(R.string.send_spanish), { send(AppLanguage.ES) }, icon = Icons.Filled.Description, tag = "send-es")
+                    if (client != null) Text(stringResource(R.string.send_recommended, client.name, languageName(customerLanguage)),
+                                             fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
+                    BigButton(stringResource(R.string.send_in_language, languageName(customerLanguage)), { send(customerLanguage) },
+                              icon = Icons.Filled.Description, minHeight = 64.dp, tag = "send-${customerLanguage.code}")
+                    TextButton({ send(otherLanguage) }, Modifier.fillMaxWidth().testTag("send-${otherLanguage.code}")) {
+                        Text(stringResource(R.string.send_other_language, languageName(otherLanguage)), fontSize = 16.sp, color = Theme.colors.accent)
+                    }
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Filled.Lock, null, tint = Theme.colors.muted, modifier = Modifier.size(14.dp))
                         Spacer(Modifier.width(4.dp))

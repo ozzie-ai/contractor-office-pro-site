@@ -202,3 +202,10 @@ def test_a_per_job_task_without_quantity_counts_as_one_job():
     assert r.lines[0].quantity == 1 and r.lines[0].line_total == Decimal("2100.00") and "quantity" not in r.lines[0].needs
     assert r.lines[1].quantity == 1
     assert r.lines[2].quantity is None and "quantity" in r.lines[2].needs, "per-each tasks still need a real count"
+
+
+def test_ballpark_lines_explain_how_the_price_was_built(client, auth_headers):
+    data = client.post("/v1/estimate/price", json=BALLPARK_BODY, headers=auth_headers).json()
+    b = data["lines"][1]["breakdown"]
+    assert [Decimal(b[k]) for k in ("labor_hours", "labor_rate", "material_cost", "markup_factor")] == [6, 80, 150, Decimal("1.21")]
+    assert data["lines"][0]["breakdown"] is None, "reference prices have no AI breakdown"

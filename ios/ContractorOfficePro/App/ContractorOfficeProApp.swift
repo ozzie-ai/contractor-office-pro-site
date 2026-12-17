@@ -10,6 +10,8 @@ struct ContractorOfficeProApp: App {
         #if DEBUG
         // Demo mode: sample data in memory + fake server. Never touches the real account.
         if ProcessInfo.processInfo.arguments.contains("-demo") {
+            // Each demo launch starts from the phone's language (UI tests must not inherit a previous test's choice).
+            UserDefaults.standard.removeObject(forKey: AppLanguageSetting.key)
             let (container, session) = PreviewData.ready(withSamples: true)
             self.container = container
             _session = State(initialValue: session)

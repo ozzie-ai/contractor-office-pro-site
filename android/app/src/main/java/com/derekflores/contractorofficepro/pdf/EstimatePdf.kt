@@ -153,7 +153,16 @@ object EstimatePdf {
     }
 
     /** Writes the PDF to the share cache and returns a share intent (text, email, WhatsApp, etc.). */
-    fun shareIntent(context: Context, data: ByteArray, language: AppLanguage, number: String): Intent {
+    /** Subject + short message in the customer's language (not the phone's). */
+    fun message(context: Context, language: AppLanguage, business: String, clientName: String?): Pair<String, String> {
+        val t = localized(context, language)
+        val body = clientName?.substringBefore(" ")?.takeIf { it.isNotBlank() }
+            ?.let { t.getString(R.string.send_message_body, it, business) } ?: t.getString(R.string.send_message_body_no_name, business)
+        return t.getString(R.string.send_message_subject, business) to body
+    }
+
+    fun shareIntent(context: Context, data: ByteArray, language: AppLanguage, number: String,
+                    subject: String? = null, body: String? = null): Intent {
         val dir = File(context.cacheDir, "shared").apply { mkdirs() }
         val file = File(dir, (if (language == AppLanguage.ES) "Presupuesto" else "Estimate") + "-$number.pdf")
         file.writeBytes(data)
@@ -161,6 +170,8 @@ object EstimatePdf {
         val send = Intent(Intent.ACTION_SEND).apply {
             type = "application/pdf"
             putExtra(Intent.EXTRA_STREAM, uri)
+            subject?.let { putExtra(Intent.EXTRA_SUBJECT, it) }
+            body?.let { putExtra(Intent.EXTRA_TEXT, it) }
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
         return Intent.createChooser(send, null)

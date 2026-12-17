@@ -18,7 +18,9 @@ struct QuickEstimateFlow: View {
     @State private var newName = ""
     @State private var newPhone = ""
     @State private var notes = ""
-    @State private var language: AppLanguage = .en
+    /// Notes are in the contractor's language; documents go out in the customer's.
+    @State private var language: AppLanguage = AppLanguageSetting.current
+    @State private var newClientLanguage: AppLanguage?
     @State private var phase: EstimateDrafting.Phase?
     @State private var failure: BackendError?
     /// Photos taken in the flow; saved to the job once it exists.
@@ -99,6 +101,20 @@ struct QuickEstimateFlow: View {
                 VStack(spacing: 12) {
                     bigField(.clientFieldName, text: $newName).textContentType(.name)
                     bigField(.clientFieldPhone, text: $newPhone).textContentType(.telephoneNumber).keyboardType(.phonePad)
+                    Text(.clientSpeaks).font(.headline).frame(maxWidth: .infinity, alignment: .leading)
+                    HStack(spacing: 12) {
+                        ForEach(AppLanguage.allCases, id: \.self) { option in
+                            let selected = (newClientLanguage ?? workspace.organization?.defaultLanguage ?? .en) == option
+                            Button { newClientLanguage = option } label: {
+                                Text(verbatim: AppLanguageSetting.nativeName(option))
+                                    .font(.headline).frame(maxWidth: .infinity, minHeight: 48)
+                                    .foregroundStyle(selected ? Theme.onAccent : .primary)
+                                    .background(selected ? Theme.accent : Theme.accentSoft, in: .capsule)
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityIdentifier("client-speaks-\(option.rawValue)")
+                        }
+                    }
                     Button {
                         client = nil
                         go()
@@ -116,7 +132,6 @@ struct QuickEstimateFlow: View {
                 ForEach(clients.prefix(6)) { existing in
                     Button {
                         client = existing
-                        language = existing.preferredLanguage
                         go()
                     } label: {
                         HStack {
@@ -226,7 +241,8 @@ struct QuickEstimateFlow: View {
                                                              images: images, service: service) { phase = $0 }
                 let estimate = try workspace.createQuickEstimate(
                     trade: trade, client: client, newClientName: addingClient ? newName : nil,
-                    newClientPhone: addingClient ? newPhone : nil, notes: notes, language: language,
+                    newClientPhone: addingClient ? newPhone : nil, notes: notes,
+                    customerLanguage: newClientLanguage ?? workspace.organization?.defaultLanguage ?? .en,
                     photos: photos.map(\.data), draft: draft)
                 dismiss()
                 onCreated(estimate.id)

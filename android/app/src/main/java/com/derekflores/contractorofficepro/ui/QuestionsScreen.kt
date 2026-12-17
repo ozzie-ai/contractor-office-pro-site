@@ -90,7 +90,7 @@ fun QuestionsScreen(nav: NavController, estimateId: String) {
                     thinking = true; failure = null
                     scope.launch {
                         try {
-                            val result = Drafting.propose(estimate.internalNotes.orEmpty(), AppLanguage.of(estimate.language), lines, answered, service)
+                            val result = Drafting.propose(estimate.internalNotes.orEmpty(), AppLanguageSetting.current(), lines, answered, service)
                             result.adds.indices.forEach { selectedAdds[it] = true }
                             result.updates.indices.forEach { selectedUpdates[it] = true }
                             proposal = result

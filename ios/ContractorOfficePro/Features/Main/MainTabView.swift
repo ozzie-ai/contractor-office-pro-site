@@ -1,6 +1,6 @@
 import SwiftUI
 
-enum AppTab: Hashable { case jobs, clients, truck, settings }
+enum AppTab: String, Hashable { case jobs, clients, truck, settings }
 
 /// Pushed destinations, shared by every tab's NavigationStack.
 enum AppRoute: Hashable {
@@ -66,7 +66,8 @@ private struct ZoomSource: ViewModifier {
 struct MainTabView: View {
     @Environment(\.scenePhase) private var scenePhase
     let workspace: Workspace
-    @State private var selectedTab: AppTab = .jobs
+    /// SceneStorage: survives the rebuild when the app language changes (you stay on Settings).
+    @SceneStorage("selectedTab") private var selectedTab: AppTab = .jobs
     @State private var jobsPath: [AppRoute] = []
     @State private var clientsPath: [AppRoute] = []
     @Namespace private var jobsZoom

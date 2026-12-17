@@ -27,6 +27,9 @@
     <string name="answers_thinking" formatted="false">Reading your answers…</string>
     <string name="answers_title" formatted="false">Quick questions</string>
     <string name="answers_update" formatted="false">Update estimate</string>
+    <string name="app_language" formatted="false">App language</string>
+    <string name="app_language_hint" formatted="false">Changes every screen in the app. Your customers still get their own language.</string>
+    <string name="app_language_restart_hint" formatted="false">A few labels finish switching the next time you open the app.</string>
     <string name="app_name" formatted="false">ContractorOfficePro</string>
     <string name="auth_code_placeholder" formatted="false">6-digit code</string>
     <string name="auth_code_sent_hint" formatted="false">Check your email for the code. It may take a minute.</string>
@@ -41,6 +44,7 @@
     <string name="auth_subtitle" formatted="false">We\'ll email you a 6-digit code. No password needed.</string>
     <string name="auth_title" formatted="false">Sign in</string>
     <string name="business_cslb_hint" formatted="false">Required on California home improvement contracts.</string>
+    <string name="business_customer_language_hint" formatted="false">Used for new clients. Each client can have their own.</string>
     <string name="business_edit" formatted="false">Business info</string>
     <string name="business_error_tax" formatted="false">Enter a tax rate between 0 and 25.</string>
     <string name="business_field_address" formatted="false">Business address</string>
@@ -50,6 +54,7 @@
     <string name="business_field_name" formatted="false">Business name</string>
     <string name="business_field_phone" formatted="false">Phone</string>
     <string name="business_field_tax" formatted="false">Sales tax rate (%)</string>
+    <string name="business_field_customer_language" formatted="false">Default customer language</string>
     <string name="business_not_set" formatted="false">Not set</string>
     <string name="client_action_call" formatted="false">Call</string>
     <string name="client_action_email" formatted="false">Email</string>
@@ -75,6 +80,7 @@
     <string name="client_sms_granted" formatted="false">Agreed to texts</string>
     <string name="client_sms_revoked" formatted="false">Opted out</string>
     <string name="client_sms_unknown" formatted="false">Not asked</string>
+    <string name="client_speaks" formatted="false">Customer speaks</string>
     <string name="clients_edit" formatted="false">Edit client</string>
     <string name="clients_empty_message" formatted="false">Add the people you work for.</string>
     <string name="clients_empty_title" formatted="false">No clients yet</string>
@@ -98,6 +104,7 @@
     <string name="estimate_badge_reference" formatted="false">Reference price</string>
     <string name="estimate_badge_reference_preliminary" formatted="false">Reference · preliminary</string>
     <string name="estimate_badge_your_price" formatted="false">Your price</string>
+    <string name="estimate_breakdown">How the AI figured it (per unit): labor %1$s h × %2$s/h + materials %3$s, then your markup ×%4$s.</string>
     <string name="estimate_delete" formatted="false">Delete estimate</string>
     <string name="estimate_delete_confirm" formatted="false">Delete this estimate?</string>
     <string name="estimate_draft_action" formatted="false">Draft estimate</string>
@@ -236,6 +243,7 @@
     <string name="org_setup_language" formatted="false">Default language</string>
     <string name="org_setup_subtitle" formatted="false">This appears on your estimates. You can change it later.</string>
     <string name="org_setup_title" formatted="false">Set up your business</string>
+    <string name="org_setup_your_language" formatted="false">Your language</string>
     <string name="org_setup_your_name" formatted="false">Your name</string>
     <string name="pdf_amount" formatted="false">AMOUNT</string>
     <string name="pdf_cslb" formatted="false">CSLB Lic.</string>
@@ -332,12 +340,18 @@
     <string name="send_did_you_send" formatted="false">Did you send it?</string>
     <string name="send_english" formatted="false">English PDF</string>
     <string name="send_fix_now" formatted="false">Fix it now</string>
+    <string name="send_in_language">Send in %1$s</string>
     <string name="send_mark_sent" formatted="false">Yes, mark as sent</string>
+    <string name="send_message_body">Hi %1$s, here is your estimate from %2$s. If you have any questions, just reply to this message.</string>
+    <string name="send_message_body_no_name">Hi, here is your estimate from %1$s. If you have any questions, just reply to this message.</string>
+    <string name="send_message_subject">Estimate from %1$s</string>
     <string name="send_not_yet" formatted="false">Not yet</string>
+    <string name="send_other_language">Send in %1$s instead</string>
     <string name="send_privacy" formatted="false">Your private notes, job photos and the AI\'s questions are never included.</string>
+    <string name="send_recommended">%1$s prefers %2$s</string>
     <string name="send_sent_on">Sent %1$s</string>
     <string name="send_spanish" formatted="false">Spanish PDF</string>
-    <string name="send_subtitle" formatted="false">Pick the language for the PDF. Then choose text, email or another app.</string>
+    <string name="send_subtitle" formatted="false">The PDF and a short message go out in your customer\'s language. Then choose text, email or another app.</string>
     <string name="send_title" formatted="false">Send to your customer</string>
     <string name="send_to_customer" formatted="false">Send to customer</string>
     <string name="session_offline_message" formatted="false">The first launch needs internet once to set up your account. After that, the app works offline.</string>

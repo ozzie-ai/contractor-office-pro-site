@@ -76,6 +76,12 @@ Do not build later items (payments, scheduling, SMS, QuickBooks) unless asked.
 - Local backend runs on port **8787** (8000 is used by another project on this Mac). App reads `BACKEND_URL` from
   `ios/Config/Config.xcconfig`. Live app↔backend test: start the backend, then `TEST_RUNNER_LIVE_BACKEND=1 xcodebuild ... test`.
 - SwiftData is at `SchemaV4` (V3 added MaterialItem; V4 added StockItem + Tool); `SchemaV1` holds frozen copies of models changed in V2. Never edit a shipped schema version.
+- Two languages, never mixed up: the **app language** (screens; `AppLanguageSetting`, switchable at first launch and in
+  Settings, applied via the SwiftUI locale on iOS / AppCompat per-app locales on Android) vs the **customer language**
+  (client.preferredLanguage, else the business default): estimates, PDFs and the message sent with them use the
+  customer's. Notes and AI answers are in the contractor's language.
+- AI ballpark lines carry a `breakdown` (hours × rate + materials, markup); apps show it in the line editor.
+- `backend/app/electrical.py`: code-computed checks (voltage drop on long runs → first tap-to-answer question).
 - Truck tab: leftovers (`StockItem`, saved from a materials list with None/A little/Half/Most/All buttons; offered on later
   lists via `StockMatcher`, which never matches different sizes) and tools (`Tool`; bulk add from photos via
   `/v1/tools/identify`, 5 photos per call; photo device-only; "who has it" holder).

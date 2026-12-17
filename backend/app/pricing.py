@@ -16,7 +16,7 @@ import httpx
 from .catalog import BY_CODE
 from .config import Settings
 from .errors import ApiError
-from .schemas import Ballpark, BallparkLine, PricedLine, PriceResponse, PriceTaskInput
+from .schemas import Ballpark, BallparkLine, PriceBreakdown, PricedLine, PriceResponse, PriceTaskInput
 
 CENT = Decimal("0.01")
 STALE_AFTER = timedelta(days=548)  # ~18 months
@@ -201,6 +201,8 @@ def apply_ballpark(response: PriceResponse, ballpark: Ballpark, org: OrgPricing)
         line.unit_price = money(direct * markup)
         line.line_total = money(line.quantity * line.unit_price) if line.quantity is not None else None
         line.price_source, line.basis, line.preliminary, line.confidence = "ai_estimate", "ai_ballpark", True, "low"
+        line.breakdown = PriceBreakdown(labor_hours=hours, labor_rate=rate, material_cost=material, equipment_cost=equipment,
+                                        markup_factor=markup.quantize(Decimal("0.0001")))
         line.source_name = BALLPARK_SOURCE
         basis = " ".join(item.basis_en.split())[:160]
         line.note = " ".join(filter(None, [f"AI ballpark: {basis}." if basis else "AI ballpark.",

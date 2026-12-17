@@ -279,7 +279,25 @@ final class SmokeUITests: XCTestCase {
         snap("8-jobs-spanish")
     }
 
-    /// Badges are combined accessibility elements, so match any element whose label contains the text.
+    @MainActor
+    func testSwitchingTheAppToSpanishChangesEveryScreen() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-demo", "-noSplash", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+        app.launch()
+        app.tabBars.buttons["Settings"].tap()
+        let picker = app.buttons["settings-app-language"]
+        XCTAssertTrue(picker.waitForExistence(timeout: 5))
+        picker.tap()
+        app.buttons["Español"].firstMatch.tap()
+        XCTAssertTrue(app.tabBars.buttons["Trabajos"].waitForExistence(timeout: 5), "tabs switch to Spanish right away")
+        snap("31-settings-spanish")
+        XCTAssertTrue(app.staticTexts["Ajustes"].firstMatch.exists, "stays on Settings, now in Spanish")
+        app.tabBars.buttons["Trabajos"].tap()
+        XCTAssertTrue(app.staticTexts["Nuevo presupuesto"].firstMatch.waitForExistence(timeout: 5))
+        snap("32-home-spanish")
+    }
+
+        /// Badges are combined accessibility elements, so match any element whose label contains the text.
     @MainActor
     private func element(in app: XCUIApplication, labeled text: String) -> XCUIElement {
         app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", text)).firstMatch

@@ -6,6 +6,7 @@ struct SettingsView: View {
     @Query private var organizations: [Organization]
     @State private var editingBusiness = false
     @AppStorage("biggerText") private var biggerText = false
+    @AppStorage(AppLanguageSetting.key) private var appLanguage = ""
 
     private var version: String {
         let info = Bundle.main.infoDictionary
@@ -33,12 +34,27 @@ struct SettingsView: View {
                     } label: {
                         Text(.businessFieldTax)
                     }
-                    LabeledContent { Text(org.defaultLanguage.title) } label: { Text(.businessFieldLanguage) }
+                    LabeledContent { Text(org.defaultLanguage.title) } label: { Text(.businessFieldCustomerLanguage) }
                     Button { editingBusiness = true } label: { Text(.settingsEditBusiness) }
                 } header: {
                     Text(.settingsSectionBusiness)
                 }
                 .sheet(isPresented: $editingBusiness) { BusinessEditor(organization: org) }
+            }
+            Section {
+                Picker(selection: Binding(get: { AppLanguage(rawValue: appLanguage) ?? AppLanguageSetting.current }, set: { language in
+                    AppLanguageSetting.set(language)
+                    appLanguage = language.rawValue
+                })) {
+                    ForEach(AppLanguage.allCases, id: \.self) { Text(verbatim: AppLanguageSetting.nativeName($0)).tag($0) }
+                } label: {
+                    Label { Text(.appLanguage) } icon: { Image(systemName: "globe") }
+                }
+                .accessibilityIdentifier("settings-app-language")
+            } header: {
+                Text(.appLanguage)
+            } footer: {
+                Text(.appLanguageHint) + Text(verbatim: " ") + Text(.appLanguageRestartHint)
             }
             Section {
                 Toggle(isOn: $biggerText) {
@@ -116,7 +132,7 @@ struct BusinessEditor: View {
                     Picker(selection: $draft.defaultLanguage) {
                         ForEach(AppLanguage.allCases, id: \.self) { Text($0.title).tag($0) }
                     } label: {
-                        Text(.businessFieldLanguage)
+                        Text(.businessFieldCustomerLanguage)
                     }
                 } footer: {
                     if draft.taxRate == nil { Text(.businessErrorTax).foregroundStyle(.red) }

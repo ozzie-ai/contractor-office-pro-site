@@ -185,6 +185,16 @@ nonisolated struct PricedLineDTO: Decodable, Sendable {
     var appliesTo: String?
     var note: String?
     var needs: [String]
+    /// AI ballpark lines only: how the unit price was built (newer servers).
+    var breakdown: BreakdownDTO?
+
+    struct BreakdownDTO: Decodable, Sendable {
+        var laborHours: DecimalValue
+        var laborRate: DecimalValue
+        var materialCost: DecimalValue
+        var equipmentCost: DecimalValue
+        var markupFactor: DecimalValue
+    }
 }
 
 nonisolated struct PriceResponseDTO: Decodable, Sendable {
