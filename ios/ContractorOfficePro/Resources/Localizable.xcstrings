@@ -1436,6 +1436,23 @@
         }
       }
     },
+    "common.try_again": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Try again"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Intentar de nuevo"
+          }
+        }
+      }
+    },
     "error.save_failed": {
       "extractionState": "manual",
       "localizations": {
@@ -5371,6 +5388,23 @@
         }
       }
     },
+    "send.did_you_send": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Did you send it?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Lo enviaste?"
+          }
+        }
+      }
+    },
     "send.english": {
       "extractionState": "manual",
       "localizations": {
@@ -5401,6 +5435,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Arreglar ahora"
+          }
+        }
+      }
+    },
+    "send.mark_sent": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yes, mark as sent"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sí, marcar como enviado"
+          }
+        }
+      }
+    },
+    "send.not_yet": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not yet"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todavía no"
           }
         }
       }
@@ -5901,6 +5969,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sincronizando…"
+          }
+        }
+      }
+    },
+    "sync.status.up_to_date": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Everything is saved online"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todo está guardado en línea"
           }
         }
       }

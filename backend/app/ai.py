@@ -293,6 +293,7 @@ Catalog codes in the lines refer to:
 """
 
 
+FILLER_FIRST_WORDS = {"other", "otro", "otra", "otros", "otras"}  # "Other size": the app's "Something else" covers it
 FILLER_CHOICES = {"not sure", "other", "n/a", "na", "no sé", "no se", "otro", "otra", "unknown", "don't know"}
 
 
@@ -306,7 +307,8 @@ def enforce_questions(questions: list[FriendlyQuestion], limit: int) -> list[Fri
         seen, choices = set(), []
         for c in q.choices:
             c = " ".join(c.split())[:40]
-            if c and c.lower() not in FILLER_CHOICES and c.lower() not in seen:
+            first = c.lower().split(" ")[0] if c else ""
+            if c and c.lower() not in FILLER_CHOICES and first not in FILLER_FIRST_WORDS and c.lower() not in seen:
                 seen.add(c.lower())
                 choices.append(c)
         cleaned.append(FriendlyQuestion(question=text[:200], choices=choices[:4]))

@@ -73,8 +73,8 @@ def test_verified_and_fresh_reference_is_not_preliminary_but_stale_is():
 
 
 def test_missing_quantity_prices_the_unit_but_not_the_line():
-    r = one([task("ELEC.PANEL.UPGRADE", qty=None)], [obs("ELEC.PANEL.UPGRADE", bid=Decimal("2100"))])
-    assert r.lines[0].unit_price == Decimal("2100.00") and r.lines[0].line_total is None
+    r = one([task("ELEC.GFCI", qty=None)], [obs("ELEC.GFCI", bid=Decimal("150"))])
+    assert r.lines[0].unit_price == Decimal("150.00") and r.lines[0].line_total is None
     assert r.lines[0].needs == ["quantity"] and r.subtotal == 0 and r.unpriced_lines == 1
 
 
@@ -194,3 +194,11 @@ def test_ballpark_never_overwrites_and_rejects_bad_inputs():
     out = apply_ballpark(r, Ballpark(items=[item(0), item(1, material_cost_per_unit=-5), item(7)]), ORG)
     assert out.lines[0].price_source == "reference" and out.lines[0].unit_price == Decimal("150.00")
     assert out.lines[1].price_source == "none", "negative material cost is rejected"
+
+
+def test_a_per_job_task_without_quantity_counts_as_one_job():
+    r = one([task("ELEC.PANEL.UPGRADE", qty=None), task(None, qty=None, unit="job"), task("ELEC.GFCI", qty=None)],
+            [obs("ELEC.PANEL.UPGRADE", bid=Decimal("2100"))])
+    assert r.lines[0].quantity == 1 and r.lines[0].line_total == Decimal("2100.00") and "quantity" not in r.lines[0].needs
+    assert r.lines[1].quantity == 1
+    assert r.lines[2].quantity is None and "quantity" in r.lines[2].needs, "per-each tasks still need a real count"

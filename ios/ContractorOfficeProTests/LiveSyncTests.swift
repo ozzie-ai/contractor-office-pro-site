@@ -39,6 +39,9 @@ struct LiveSyncTests {
         let tool = Tool(orgId: orgID, nameEn: "Cordless drill", category: "power_tool")
         tool.holder = "Carlos"; tool.photoFileName = "local-only.jpg"
         phone1.insert(leftover); phone1.insert(tool)
+        let ballpark = LineItem(orgId: orgID, estimateId: estimate.id, position: 1, descriptionEn: "New 40A circuit", unitPrice: 385)
+        ballpark.priceSource = .aiEstimate; ballpark.preliminary = true
+        phone1.insert(ballpark)
         let sync1 = SyncEngine(transport: transport, context: phone1, orgID: orgID, defaults: PreviewData.ephemeralDefaults())
         await sync1.syncNow()
         #expect(sync1.status == .idle)
@@ -48,7 +51,9 @@ struct LiveSyncTests {
         let sync2 = SyncEngine(transport: transport, context: phone2, orgID: orgID, defaults: PreviewData.ephemeralDefaults())
         await sync2.syncNow()
         let copy = try #require(try phone2.fetch(FetchDescriptor<Client>()).first { $0.id == customer.id })
-        #expect(try phone2.fetch(FetchDescriptor<LineItem>()).first?.unitPrice == Decimal(string: "2100.00"))
+        #expect(try phone2.fetch(FetchDescriptor<LineItem>()).contains { $0.unitPrice == Decimal(string: "2100.00") })
+        #expect(try phone2.fetch(FetchDescriptor<LineItem>()).contains { $0.priceSource == .aiEstimate },
+                "AI ballpark lines are accepted by the server (ADR 0006)")
         #expect(try phone2.fetch(FetchDescriptor<Organization>()).first?.name == "LIVE TEST Flores")
         #expect(try phone2.fetch(FetchDescriptor<StockItem>()).first?.qty == 85)
         let toolCopy = try #require(try phone2.fetch(FetchDescriptor<Tool>()).first)
