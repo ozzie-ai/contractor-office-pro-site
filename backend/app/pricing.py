@@ -120,6 +120,8 @@ def price_tasks(tasks: list[PriceTaskInput], inputs: PricingInputs, today: date 
         quantity = Decimal(str(task.quantity)) if task.quantity is not None else None
         catalog = BY_CODE.get(task.task_code) if task.task_code else None
         unit = task.unit or (catalog.unit if catalog else None)
+        if quantity is None and normalize_unit(unit) == "job":
+            quantity = Decimal(1)  # a task priced per job is one job by definition; not an invented quantity
         notes: list[str] = []
         if catalog and task.unit and normalize_unit(task.unit) != normalize_unit(catalog.unit):
             notes.append(f"Unit differs from the catalog ({catalog.unit}); check the quantity.")

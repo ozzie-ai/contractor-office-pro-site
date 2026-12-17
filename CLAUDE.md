@@ -9,6 +9,9 @@ approved costs feed future estimates.
 ## Team, roles and clients (see docs/decisions/0003-native-swift-client.md)
 - **The app is native Swift/SwiftUI (iOS 18+), in `ios/`.** No React Native, Expo or other cross-platform UI
   frameworks in this project. Derek's decision, 2026-11-12.
+- **Android: native Kotlin/Jetpack Compose in `android/`** for field testing (ADR 0007, 2026-11-25). Same backend and
+  Supabase. Strings are generated from the iOS catalog (`android/scripts/sync_strings.py`); see `android/README.md`.
+  When a feature changes the API or the shared rules, update both clients (or note the gap).
 - **Derek also builds the backend** the team asked for: auth, AI interpretation + transcription endpoints, the
   multi-trade pricing service, regional pricing references and their sources, API docs, and a dev environment.
   The API is client-agnostic: the Swift app is its client, and the team's existing Expo pilot could call it too.

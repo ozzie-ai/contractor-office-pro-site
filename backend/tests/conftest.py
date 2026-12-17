@@ -64,7 +64,7 @@ class FakeInterpreter:
                    WorkItem(category="panel", task_code=None, description_en="Possible grounding upgrade",
                             description_es="Posible mejora de tierra", quantity=None, unit=None, specifications=[],
                             status="included_now", evidence="photo")],
-            excluded_work=[], future_work=["Subpanel"], questions=[FriendlyQuestion(question="Where is the panel?", choices=["Garage", "Outside", "Not sure", "Garage", ""])], confidence_notes=[]))
+            excluded_work=[], future_work=["Subpanel"], questions=[FriendlyQuestion(question="Where is the panel?", choices=["Garage", "Outside", "Not sure", "Garage", "", "Other place"])], confidence_notes=[]))
 
     async def materials(self, request: MaterialsRequest) -> MaterialsList:
         if self.error:
